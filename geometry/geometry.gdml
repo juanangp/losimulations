@@ -1,0 +1,61 @@
+<solids>
+    <box name="WorldSolid" x="world_size" y="world_size" z="world_size" lunit="mm"/>
+    <box name="coverSolid1" x="${CHAMBER_SIZE}+${COVER_SIZE}" y="${CHAMBER_SIZE}+${COVER_SIZE}" z="${CHAMBER_SIZE}+${COVER_SIZE}" lunit="mm"/>
+    <box name="chamberSolid" x="${CHAMBER_SIZE}" y="${CHAMBER_SIZE}" z="${CHAMBER_SIZE}" lunit="mm"/>
+    <box name="wallSolid" x="8000" y="10" z="8000" lunit="mm"/>
+
+    <subtraction name="coverSolid">
+       <first ref="coverSolid1"/>
+       <second ref="chamberSolid"/>
+       <position name="default"  x="0" y="0" z="0" unit="mm"/>
+     </subtraction>
+
+</solids>
+
+<structure>
+
+   <!-- {{{ Volumes definition (material and solid assignment) -->
+
+    <volume name="chamberVolume">
+        <materialref ref="${CHAMBER_MATERIAL}"/>
+        <solidref ref="chamberSolid"/>
+    </volume>
+
+    <volume name="coverVolume">
+        <materialref ref="G4_Cu"/>
+        <solidref ref="coverSolid"/>
+    </volume>
+
+    <volume name="wallVolume">
+        <materialref ref="Vacuum"/>
+        <solidref ref="wallSolid"/>
+    </volume>
+
+    <!-- }}} -->
+
+    <!-- {{{ Physical volume definition (volume and position assignment) -->
+
+        <volume name="World">
+        <materialref ref="G4_AIR"/>
+        <solidref ref="WorldSolid"/>
+
+        <physvol name="cover">
+            <volumeref ref="coverVolume"/>
+            <position name="coverPosition"  x="0" y="0" z="${CHAMBER_SIZE}/2." unit="mm"/>
+        </physvol>
+
+        <physvol name="chamber">
+            <volumeref ref="chamberVolume"/>
+            <position name="chamberPosition"  x="0" y="0" z="${CHAMBER_SIZE}/2.+${COVER_SIZE}/2." unit="mm"/>
+        </physvol>
+
+        <physvol name="wall">
+            <volumeref ref="wallVolume"/>
+            <position name="wallPosition" x="0" y="${CHAMBER_SIZE}" z="${CHAMBER_SIZE}/2.+${COVER_SIZE}/2." unit="mm"/>
+        </physvol>
+        
+   </volume>
+    <!-- }}} -->
+
+</structure>
+

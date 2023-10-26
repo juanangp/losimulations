@@ -24,11 +24,11 @@ The structure of the different folders is as follow:
   * *CHAMBER_SIZE*: Size of the chamber in mm.
   * *COVER_SIZE*: Size of the copper vessel covering the chamber in mm.
   * *GENERATOR*: Different generators are predefined in the rml file: 
-   * *CosmicNeutrons* corresponds to cosmogenical induced neutrons from a wall on top of the chamber.
-   * *SolarAxions5MeV* corresponds to solar axions from the [D(p,gamma)3He](https://arxiv.org/pdf/0904.2103.pdf), the expected signature corresponds to gamma rays of 5.5 MeV.
-   * *SNAxionsANN* corresponds to SN axions from the axion-Bremsstrahlung the expected signature corresponds to high energy gamma rays from 10-150 MeV.
-   * *SNAxionsAPI* corresponds to SN axions from the interacting and not interacting pions the expected signature corresponds to high energy gamma rays from 150-350 MeV.
-  * *NEVENTS*: Number of events to be launched.
+    * *CosmicNeutrons* corresponds to cosmogenical induced neutrons from a wall on top of the chamber.
+    * *SolarAxions5MeV* corresponds to solar axions from the [D(p,gamma)3He](https://arxiv.org/pdf/0904.2103.pdf), the expected signature corresponds to gamma rays of 5.5 MeV.
+    * *SNAxionsANN* corresponds to SN axions from the axion-Bremsstrahlung the expected signature corresponds to high energy gamma rays from 10-150 MeV.
+    * *SNAxionsAPI* corresponds to SN axions from the interacting and not interacting pions the expected signature corresponds to high energy gamma rays from 150-350 MeV. For more details on SN axion emission check https://arxiv.org/pdf/2108.13726.pdf.
+   * *NEVENTS*: Number of events to be launched.
 
 To launch the simulation, go to the corresponding folder `sample` or `germanium` and run respectively:
 ```

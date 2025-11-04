@@ -1,20 +1,18 @@
 
-constexpr double chamberSize =2000;//mm
+constexpr double chamberSize =1500;//mm
 constexpr double pitch = 20;//mm
-constexpr double photonsPerkeV = 10;//including ligth yield in LAB+PPO
-constexpr double photonDetEff = 0.5;//Detection efficiency of single photon in a fibre
-constexpr double SiPMEff = 0.5;// QE of the SiPM
+constexpr double photoElectronsPerkeV = 0.4;//Average number of photoelectrons per keV
 constexpr double lightSigma = 10;//sigma of the light ball in mm
-constexpr double timeResolution = 0.01;//us
-constexpr double timeOffset = 1;//us
+constexpr double timeResolution = 0.04;//us
+constexpr double timeOffset = 4;//us
 constexpr int nTimeBins = 512;//Number of timeBins in the readout electronics
 constexpr int nChannelsPerAxis = chamberSize/pitch;
-constexpr int shapingTime =7;//units are timeBins
+constexpr int shapingTime = 10;//units are timeBins
 constexpr double gain = 10;
 constexpr int Nr = 5 * shapingTime;
 constexpr double noiseLevel = 2.;//ADCs
 constexpr double trackDistance = 30;//mm
-constexpr double minEnTrigger = 1.;//keV
+constexpr double minTriggerPE = 1.;//Photoelectrons
 constexpr double ADCOffset = 250;//ADCs
 
 std::map<std::string, double> particleQuenchingMap = {
@@ -219,6 +217,8 @@ int FindTracks(TRestHits &hits, TRestTrackEvent &trackEvent){
   return nTracksFound;
 }
 
+TH1F *timeDiff = new TH1F("timeDiff","timeDiff",1000000,0,10000000);
+
 void Geant4ToSignal(const std::string &inputFile){
 
   TRestRun inputRun(inputFile);
@@ -255,11 +255,15 @@ void Geant4ToSignal(const std::string &inputFile){
   TVector2 baselineRange (0,pulseStart);
   TVector2 integralRange (pulseStart,nTimeBins-1);
 
+  const int nBinsTime = 10000;
+  TH1F diffTime("diffTime","diffTime",nBinsTime,0,nBinsTime/timeResolution);
+
   const int runEntries = inputRun.GetEntries();
   for(int i=0;i<runEntries;i++){
     inputRun.GetEntry(i);
 
     double firstHitTime = std::numeric_limits<double>::max();
+    std::vector <std::pair<double,double>> timeArray;
 
     const auto nTracks = g4Event->GetNumberOfTracks();
     if(nTracks<=0)continue;
@@ -277,12 +281,29 @@ void Geant4ToSignal(const std::string &inputFile){
       //cout<<particleName<<" "<<nHits<<endl;
       if(nHits<=0)continue;
         for (unsigned int n = 0; n < nHits; n++) {
-          if( hits.GetVolumeId(n) != sensitiveVolID)continue;
-          if (hits.GetEnergy(n) <= minEnTrigger/quenching)continue;
+          const double energy = hits.GetEnergy(n);
           const double hitTime = hits.GetTime(n);
+          if( hits.GetVolumeId(n) != sensitiveVolID)continue;
+          if (energy <= 0)continue;
           if(hitTime < firstHitTime)firstHitTime = hitTime;
+          timeArray.push_back(std::make_pair(hitTime, energy));
         }
       }
+
+    diffTime.Reset();
+    for(const auto& [time, en] : timeArray){
+      for(int e=0;e <(int)en;e++ )diffTime.Fill((time - firstHitTime));
+      timeDiff->Fill(time);
+    }
+
+    int triggerOffset =0;
+
+    for(unsigned int b=1;b<nBinsTime;b++){
+      if(diffTime.GetBinContent(b)*photoElectronsPerkeV >= minTriggerPE ){
+        triggerOffset = b-1;
+        break;
+      }
+    }
 
     int totalPhotons =0;
     std::map<int, std::vector<int> > rawSignalMap;
@@ -305,12 +326,12 @@ void Geant4ToSignal(const std::string &inputFile){
         for (unsigned int n = 0; n < nHits; n++) {
           if( hits.GetVolumeId(n) != sensitiveVolID)continue;
           const double energy = hits.GetEnergy(n);
-          if (energy <= minEnTrigger/quenching)continue;
+          if (energy <= 0)continue;
           const TVector3& position = hits.GetPosition(n);
           const double hitTime = hits.GetTime(n);
-          const int nPhotons = std::round(energy*quenching*photonsPerkeV*photonDetEff*SiPMEff);
+          const int nPhotons = std::round(energy*quenching*photoElectronsPerkeV);
           if(nPhotons<=1)continue;
-          int timeBin = std::round((hitTime - firstHitTime + timeOffset)/timeResolution);
+          int timeBin = std::round((hitTime + timeOffset)/timeResolution - triggerOffset);
              if(timeBin< 0 || timeBin >= nTimeBins){
                //std::cout<<"Warning time bin is "<<timeBin<<" but maximum bin is "<<nTimeBins<<" "<< firstHitTime<<" "<<hitTime <<endl;
                continue;
@@ -426,6 +447,8 @@ void Geant4ToSignal(const std::string &inputFile){
   outRun.UpdateOutputFile();
   G4Metadata->Write(G4Metadata->GetName());
   outRun.CloseFile();
+  TCanvas *can = new TCanvas("can","can");
+  timeDiff->Draw();
 }
 
 TH1F *spectraG4 = nullptr; //new TH1F ("spectraG4","spectraG4",2000,0,250000);
@@ -452,7 +475,11 @@ void DrawEvent(const std::string &inputFile, bool interactive = true){
   TH2F *XZGeant4 = new TH2F ("XZGeant4","XZGeant4",nChannelsPerAxis,0,chamberSize,nChannelsPerAxis,-1*chamberSize/2.,chamberSize/2.);
   TH2F *YZGeant4 = new TH2F ("YZGeant4","YZGeant4",nChannelsPerAxis,0,chamberSize,nChannelsPerAxis,-1*chamberSize/2.,chamberSize/2.);
   TH2F *XZHits = new TH2F ("XZHits","XZHits",nChannelsPerAxis,0,chamberSize,nChannelsPerAxis,-1*chamberSize/2.,chamberSize/2.);
+  XZHits->GetXaxis()->SetTitle("Z (mm)");
+  XZHits->GetYaxis()->SetTitle("X (mm)");
   TH2F *YZHits = new TH2F ("YZHits","YZHits",nChannelsPerAxis,0,chamberSize,nChannelsPerAxis,-1*chamberSize/2.,chamberSize/2.);
+  YZHits->GetXaxis()->SetTitle("Z (mm)");
+  YZHits->GetYaxis()->SetTitle("Y (mm)");
 
   TRestAnalysisTree* anaTree = inputRun.GetAnalysisTree();
   const auto maxEnADC =  anaTree->GetMaximum("totalAmplitude");
@@ -583,7 +610,7 @@ void DrawEvent(const std::string &inputFile, bool interactive = true){
 
   bool ext=false;
   char str[200];
-  std::unique_ptr<TTimer> timer (new TTimer("gSystem->ProcessEvents();", 500, kFALSE) );
+  std::unique_ptr<TTimer> timer (new TTimer("gSystem->ProcessEvents();", 50, kFALSE) );
     do {
       std::cout<<"Type 'q' to quit "<<std::endl;
       timer->TurnOn();

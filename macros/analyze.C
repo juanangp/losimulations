@@ -52,18 +52,18 @@ void analyze (const std::string &fileName){
       relativeDep->Fill(sensitiveVolumeEnergy/initialEnergy);
       initvsDepth->Fill(initialEnergy,sensitiveVolumeEnergy);
 
-      auto track = g4Event->GetTrackByID(1);
-      if(track == nullptr)continue;
-      const auto hits = track->GetHits();
-      double initEn = track->GetInitialKineticEnergy();
-      TVector3 initPos (nan, nan, nan);
-
-        for (size_t hitIndex = 0; hitIndex < hits.GetNumberOfHits(); hitIndex++) {
-
-          const std::string process = hits.GetProcessName(hitIndex).Data();
-
+    const auto nTracks = g4Event->GetNumberOfTracks();
+    for (unsigned int trackIndex = 0; trackIndex < nTracks; trackIndex++) {
+      const auto trackG4 = g4Event->GetTrackPointer(trackIndex);
+      const auto hits = trackG4->GetHits();
+      const auto nHits = hits.GetNumberOfHits();
+      const std::string process = trackG4->GetCreatorProcess().Data();
+      //cout<<particleName<<" "<<nHits<<endl;
+      if(nHits<=0)continue;
+        for (unsigned int hitIndex = 0; hitIndex < nHits; hitIndex++) {
+          //const std::string process= hits.GetProcessName(hitIndex).Data();
+          //const std::string process= trackG4->GetProcessName(hitIndex).Data();
           if(process == "Init" || process == "Transportation")continue;
-          if(initPos.X() == nan)initPos = hits.GetPosition(hitIndex);
 
           const auto pos = hits.GetPosition(hitIndex);
           xProjection->Fill(pos.X());
@@ -72,29 +72,29 @@ void analyze (const std::string &fileName){
           xzProjection->Fill(pos.Z(),pos.X());
           yzProjection->Fill(pos.Z(),pos.Y());
           xyProjection->Fill(pos.X(),pos.Y());
-          const double energy = initEn - hits.GetKineticEnergy(hitIndex);
-          dEdZ->Fill(pos.Z(), energy);
-          //if(i==0)cout<<process<<" "<<initEn <<" "<<energy<<endl;
-          initEn -= energy;
+          const double energy = hits.GetEnergy(hitIndex);
 
           if(energy <=0) continue;
-
+            if(process == "hadElastic" || process == "neutronInelastic" || process == "nCapture"){
             auto pM = processMap.find(process);
               if(pM == processMap.end()){
                 processMap[process] = std::make_pair(1, energy);
               } else{
                 auto p = pM->second; 
                 processMap[process] = std::make_pair(p.first+1, p.second+energy);
-              }          
+              }
+            }
+          }
         }
 
           if(!processMap.empty()){
             processMapVector.push_back(processMap);
                for(const auto& [process, p ] : processMap){
-                 if(processMap.find(process) == processMaxMap.end() ){
+                 auto pMax = processMaxMap.find(process);
+                 if(pMax == processMaxMap.end() ){
                    processMaxMap[process] = p;
-                   //cout<<process<<" "<<p.first<< "  " <<p.second<<endl;
                  } else {
+                   auto [maxN, maxEn] = pMax->second;
                    auto [n, energy] = p;
                    bool update = false;
                      if (energy > maxEn ){
@@ -105,9 +105,9 @@ void analyze (const std::string &fileName){
                        maxN =  n;
                        update = true;
                      }
-                   if(update){ 
+                   if(update){
+                     //cout<<process<<" "<<maxN<<" "<<maxEn<<endl;
                      processMaxMap[process] = std::make_pair(maxN, maxEn);
-                     //cout<<process<<" "<<maxN<< "  " <<maxEn<<endl;
                    }
                  }
                }

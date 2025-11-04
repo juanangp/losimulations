@@ -3214,6 +3214,20 @@
             <fraction n="0.05" ref="Pb"/>
             <fraction n="0.001" ref="Cd"/>
         </material>
+        <material state="liquid" name="LiquidScintillator-HC+5%Pb+0.1%B">
+            <D value="1.52515" unit="g/cm3"/>
+            <fraction n="0.073474" ref="H"/>
+            <fraction n="0.875526" ref="C"/>
+            <fraction n="0.05" ref="Pb"/>
+            <fraction n="0.001" ref="B"/>
+        </material>
+        <material state="liquid" name="LiquidScintillator-HC+5%Pb+1%B">
+            <D value="1.52515" unit="g/cm3"/>
+            <fraction n="0.073474" ref="H"/>
+            <fraction n="0.875526" ref="C"/>
+            <fraction n="0.05" ref="Pb"/>
+            <fraction n="0.01" ref="B"/>
+        </material>
         <material state="liquid" name="LiquidScintillator-HC+10%Pb">
             <D value="2.035" unit="g/cm3"/>
             <fraction n="0.06968" ref="H"/>
@@ -3233,6 +3247,13 @@
             <fraction n="0.829397" ref="C"/>
             <fraction n="0.1" ref="Pb"/>
             <fraction n="0.001" ref="B"/>
+        </material>
+         <material state="liquid" name="LiquidScintillator-HC+10%Pb+1%B">
+            <D value="2.04265" unit="g/cm3"/>
+            <fraction n="0.069603" ref="H"/>
+            <fraction n="0.829397" ref="C"/>
+            <fraction n="0.1" ref="Pb"/>
+            <fraction n="0.01" ref="B"/>
         </material>
         <material state="liquid" name="LiquidScintillator-HC+20%Pb">
             <D value="3.07" unit="g/cm3"/>

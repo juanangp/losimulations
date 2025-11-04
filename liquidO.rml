@@ -25,16 +25,25 @@
         <parameter name="saveAllEvents" value="false" />
         <parameter name="printProgress" value="true" />
 
+        <if condition="${GENERATOR}==CosmicMuons">
+              <generator type="cosmic">
+            <source particle="mu-">
+                <energy type="formula2" name="CosmicMuons" nPoints="10000"/>
+                <angular type="formula2" direction="(0,-1,0)"/>
+            </source>
+        </generator>
+        </if>
         <if condition="${GENERATOR}==CosmicNeutrons">
-            <generator type="volume" from="wall">
-                <source particle="neutron">
-                    <energyDist type="TH1D" file="${REST_PATH}/data/distributions/CosmicNeutrons.root" spctName="CosmicNeutrons"/> <!-- HECosmicNeutrons -->
-                    <angularDist type="TH1D" file="${REST_PATH}/data/distributions/CosmicAngles.root" spctName="Theta2" />
-                </source>
-            </generator>
+             <generator type="cosmic">
+            <source particle="neutron">
+                <energy type="formula" name="CosmicNeutrons"
+                        range="(10,10000)MeV" nPoints="10000"/>  <!-- By default, ranges from 0.1 MeV to 10 GeV -->
+                <angular type="formula" name="Cos2" direction="(0,-1,0)" nPoints="1000"/>
+            </source>
+          </generator>
         </if>
         <if condition="${GENERATOR}==SolarAxions5MeV">
-            <generator type="surface" shape="circle" size="(350,0,0)" position="(0,0,0)" >
+            <generator type="surface" shape="circle" size="(350,0,0)" position="(0,0,-1000)" >
                <source particle="gamma" >
                <angularDist type="flux" direction="(0,0,1)"/>
                <energyDist type="mono" energy="5.5" units="MeV" />
@@ -42,7 +51,7 @@
             </generator>
         </if>
         <if condition="${GENERATOR}==SNAxionsANN">
-            <generator type="surface" shape="circle" size="(350,0,0)" position="(0,0,0)" >
+            <generator type="surface" shape="circle" size="(350,0,0)" position="(0,0,-1000)" >
                <source particle="gamma" >
                <angularDist type="flux" direction="(0,0,1)"/>
                <energy type="TH1D" file="distributions/SNGammas.root" name="aNN"/>
@@ -50,20 +59,27 @@
             </generator>
         </if>
         <if condition="${GENERATOR}==SNAxionsAPI">
-            <generator type="surface" shape="circle" size="(350,0,0)" position="(0,0,0)" >
+            <generator type="surface" shape="circle" size="(350,0,0)" position="(0,0,-1000)" >
                <source particle="gamma" >
                <angularDist type="flux" direction="(0,0,1)"/>
                <energy type="TH1D" file="distributions/SNGammas.root" name="aPI"/>
                </source>
             </generator>
         </if>
+        <if condition="${GENERATOR}==Gammas">
+            <generator type="surface" shape="circle" size="(0,0,0)" position="(0,0,0)" >
+               <source particle="gamma" >
+               <angularDist type="flux" direction="(0,0,1)"/>
+               <energyDist type="mono" energy="${ENERGY}" units="MeV" />
+               </source>
+            </generator>
+        </if>
         <detector>
-            <parameter name="energyRange" value="(10,3000000)keV"/>
-            <volume name="chamber" sensitive="true" chance="1" maxStepSize="0.01mm"/>
+            <volume name="chamber" sensitive="true" chance="1" maxStepSize="0.05mm"/>
         </detector>
     </TRestGeant4Metadata>
 
-  <TRestGeant4PhysicsLists name="PhysicsList" title="First physics list implementation." verboseLevel="warning" >
+<TRestGeant4PhysicsLists name="PhysicsList" title="First physics list implementation." verboseLevel="warning" >
 
     <parameter name="cutForGamma" value="0.5" units="mm" />
     <parameter name="cutForElectron" value="0.5" units="mm" />

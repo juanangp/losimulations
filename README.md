@@ -1,4 +1,4 @@
-# TBF
+# Introduction
 
 This project is meant to perform LiquidO simulations for the detection of SN axions. It consists of a simulation tookit based on Geant4 simulations under [REST-for-Physics](https://github.com/rest-for-physics/framework) framework.
 
@@ -11,7 +11,7 @@ This project requires REST-for-Physics and [Geant4](https://geant4.web.cern.ch/)
 Checkout the repository:
 ```
 cd $HOME
-git clone https://lfna.unizar.es/jgarcia/losimulations.git
+git clone git@github.com:juanangp/losimulations.git
 cd losimulations
 ```
 
